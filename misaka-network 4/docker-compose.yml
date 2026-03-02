@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  node0:
+    build: .
+    container_name: misaka-node0
+    command: >
+      ts-node src/cli/index.ts node start
+      --port 4001 --rpc-port 3001
+      --chain-id misaka-testnet-1
+      --peers node1:4002,node2:4003,node3:4004
+      --block-interval 5000
+    ports:
+      - "4001:4001"
+      - "3001:3001"
+    volumes:
+      - ./data/node0:/app/data
+      - ./keys:/app/keys
+    networks:
+      - misaka
+
+  node1:
+    build: .
+    container_name: misaka-node1
+    command: >
+      ts-node src/cli/index.ts node start
+      --port 4002 --rpc-port 3002
+      --chain-id misaka-testnet-1
+      --peers node0:4001,node2:4003,node3:4004
+      --block-interval 5000
+    ports:
+      - "4002:4002"
+      - "3002:3002"
+    volumes:
+      - ./data/node1:/app/data
+      - ./keys:/app/keys
+    networks:
+      - misaka
+
+  node2:
+    build: .
+    container_name: misaka-node2
+    command: >
+      ts-node src/cli/index.ts node start
+      --port 4003 --rpc-port 3003
+      --chain-id misaka-testnet-1
+      --peers node0:4001,node1:4002,node3:4004
+      --block-interval 5000
+    ports:
+      - "4003:4003"
+      - "3003:3003"
+    volumes:
+      - ./data/node2:/app/data
+      - ./keys:/app/keys
+    networks:
+      - misaka
+
+  node3:
+    build: .
+    container_name: misaka-node3
+    command: >
+      ts-node src/cli/index.ts node start
+      --port 4004 --rpc-port 3004
+      --chain-id misaka-testnet-1
+      --peers node0:4001,node1:4002,node2:4003
+      --block-interval 5000
+    ports:
+      - "4004:4004"
+      - "3004:3004"
+    volumes:
+      - ./data/node3:/app/data
+      - ./keys:/app/keys
+    networks:
+      - misaka
+
+networks:
+  misaka:
+    driver: bridge
